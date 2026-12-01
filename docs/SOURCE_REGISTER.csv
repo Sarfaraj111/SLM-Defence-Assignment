@@ -1,7 +1,7 @@
-source_name,url,source_type,notes
-DAP 2020 - Department of Defence Production,https://www.ddpmod.gov.in/en/documents/acts-and-policies?page=1,official PDF/index,Use the DAP 2020 attachment; record actual PDF URL and download date in your final register
-DAP 2020 text mirror,https://www.dodmod.gov.in/static/uploads/2026/02/5a8681a4361f09736c5489488f16da08.pdf,official PDF,Public government PDF used for extraction
-PIB Ministry of Defence archive,https://www.pib.gov.in/AllRelease.aspx?lang=1&reg=23,official HTML,Public press releases
-PIB DAP 2020 release,https://www.pib.gov.in/PressReleasePage.aspx?PRID=1659746&lang=2&reg=48,official HTML,Background on DAP 2020
-DRDO press release archive,https://drdo.gov.in/drdo/en/documents/press-release/archive,official HTML,Public technical/policy releases; exclude prohibited operational/weapons content
-Lok Sabha / Sansad,https://sansad.in/,official portal,Use public Standing Committee on Defence reports and questions
+source_name,url,source_type,publish_or_reference_date,download_date,terms_or_licence,usage_notes
+DAP 2020 - Department of Defence Production,https://www.ddpmod.gov.in/en/documents/acts-and-policies?page=1,Official Government of India document,2020-12-14,2026-12-01,"Publicly accessible Government of India document; no separate licence identified on the source page/document","Primary public source for defence procurement terminology and policy passages"
+DAP 2020 text mirror,https://www.dodmod.gov.in/static/uploads/2026/02/5a8681a4361f09736c5489488f16da08.pdf,Official Government PDF,2020-12-14,2026-12-01,"Publicly accessible Government of India document; no separate licence identified","PDF used for text extraction; SHA-256 recorded in docs/download_manifest.json"
+PIB Ministry of Defence archive,https://www.pib.gov.in/AllRelease.aspx?lang=1&reg=23,Official Government HTML archive,,,"Publicly accessible Government of India web content; no separate licence identified","Reference source for public Ministry of Defence releases; not necessarily part of the downloaded training corpus"
+PIB DAP 2020 release,https://www.pib.gov.in/PressReleasePage.aspx?PRID=1659746&lang=2&reg=48,Official Government HTML,2020-09-30,,"Publicly accessible Government of India web content; no separate licence identified","Background/reference material for DAP 2020"
+DRDO press release archive,https://drdo.gov.in/drdo/en/documents/press-release/archive,Official Government HTML archive,,,"Publicly accessible Government of India web content; no separate licence identified","Reference source; restricted or operational/weapons-related material excluded from the dataset"
+Lok Sabha / Sansad,https://sansad.in/,Official Government portal,,,"Publicly accessible parliamentary material; no separate licence identified","Reference source for public Standing Committee on Defence reports and parliamentary material"
