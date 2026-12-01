@@ -1,3 +1,4 @@
+python
 import argparse
 import json
 import re
@@ -91,19 +92,30 @@ def main():
 
     for i, row in enumerate(rows, start=1):
 
+        # Explicitly provide both the context and the target term.
+        # This avoids evaluating the model against an unrelated term
+        # that may appear inside the context.
         messages = [
             {
                 "role": "system",
                 "content": (
                     "You are an assistant specialized in Indian "
                     "defence procurement and policy documents. "
-                    "Return the exact defence-domain expansion first, "
+                    "Expand the specified defence-related acronym "
+                    "or term using the provided context. "
+                    "Return the exact expansion first, "
                     "then a one-line meaning."
                 )
             },
             {
                 "role": "user",
-                "content": row["input"]
+                "content": f"""Context:
+{row["input"]}
+
+Term:
+{row["term"]}
+
+Expand the term using the context."""
             }
         ]
 
@@ -141,6 +153,8 @@ def main():
 
         prediction = norm(answer)
 
+        # Expansion accuracy:
+        # The expected expansion appears in the model response.
         is_correct = expected in prediction
 
         correct += int(is_correct)
@@ -154,7 +168,7 @@ def main():
             ambiguous_total += 1
             ambiguous_correct += int(is_correct)
 
-        # Print first 20 examples for diagnosis
+        # Show the first 20 examples for diagnostic purposes.
         if i <= 20:
             print("\n" + "=" * 80)
             print(f"EXAMPLE {i}")
