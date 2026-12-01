@@ -1,0 +1,7 @@
+source_name,url,source_type,notes
+DAP 2020 - Department of Defence Production,https://www.ddpmod.gov.in/en/documents/acts-and-policies?page=1,official PDF/index,Use the DAP 2020 attachment; record actual PDF URL and download date in your final register
+DAP 2020 text mirror,https://www.dodmod.gov.in/static/uploads/2026/02/5a8681a4361f09736c5489488f16da08.pdf,official PDF,Public government PDF used for extraction
+PIB Ministry of Defence archive,https://www.pib.gov.in/AllRelease.aspx?lang=1&reg=23,official HTML,Public press releases
+PIB DAP 2020 release,https://www.pib.gov.in/PressReleasePage.aspx?PRID=1659746&lang=2&reg=48,official HTML,Background on DAP 2020
+DRDO press release archive,https://drdo.gov.in/drdo/en/documents/press-release/archive,official HTML,Public technical/policy releases; exclude prohibited operational/weapons content
+Lok Sabha / Sansad,https://sansad.in/,official portal,Use public Standing Committee on Defence reports and questions

@@ -1,0 +1,11 @@
+[
+  {
+    "source_name": "DAP 2020 text mirror",
+    "url": "https://www.dodmod.gov.in/static/uploads/2026/02/5a8681a4361f09736c5489488f16da08.pdf",
+    "source_type": "official PDF",
+    "notes": "Public government PDF used for extraction",
+    "download_date": "2026-12-01",
+    "local_file": "data\\raw\\dap_2020_text_mirror.pdf",
+    "sha256": "dc45bc3b6fc011fdb94d05cd43aa1cb95568c08d441be11c4551dfd2a54b9c76"
+  }
+]

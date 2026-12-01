@@ -1,0 +1,22 @@
+# Final submission checklist
+
+- [ ] Public-source register complete with download dates and terms/licences
+- [ ] Cleaned text reviewed
+- [ ] Training/test contamination checked
+- [ ] 100-item test set included with labelling notes
+- [ ] Fine-tuned SLM adapter or merged weights uploaded/shared
+- [ ] Offline `demo.py`/`src/inference.py` tested with internet disabled
+- [ ] CPU tokens/sec measured on named machine
+- [ ] GPU memory measured and <=8 GB at runtime
+- [ ] Base SLM baseline measured
+- [ ] 7B–14B open instruct baseline measured
+- [ ] Rules/retrieval baseline measured
+- [ ] Acronym exact-match and ambiguous-case results reported
+- [ ] ROUGE/BERTScore reported
+- [ ] Hallucination rate manually defined and measured
+- [ ] 20–30 safety/refusal prompts tested
+- [ ] Error analysis included
+- [ ] <=4-page report completed
+- [ ] One-page model card completed
+- [ ] README reproduces the evaluation
+- [ ] Commit history is clean and understandable
