@@ -95,6 +95,8 @@ def main():
             {
                 "role": "system",
                 "content": (
+                    "You are an assistant specialized in Indian "
+                    "defence procurement and policy documents. "
                     "Return the exact defence-domain expansion first, "
                     "then a one-line meaning."
                 )
@@ -139,8 +141,6 @@ def main():
 
         prediction = norm(answer)
 
-        # Expansion accuracy:
-        # The expected expansion appears in the model response.
         is_correct = expected in prediction
 
         correct += int(is_correct)
@@ -154,9 +154,18 @@ def main():
             ambiguous_total += 1
             ambiguous_correct += int(is_correct)
 
+        # Print first 20 examples for diagnosis
+        if i <= 20:
+            print("\n" + "=" * 80)
+            print(f"EXAMPLE {i}")
+            print(f"TERM: {row['term']}")
+            print(f"EXPECTED: {row['expected_expansion']}")
+            print(f"MODEL: {answer}")
+            print(f"CORRECT: {is_correct}")
+
         if i % 10 == 0:
             print(
-                f"Evaluated {i}/{len(rows)} examples..."
+                f"\nEvaluated {i}/{len(rows)} examples..."
             )
 
     result = {
@@ -176,7 +185,10 @@ def main():
         }
     }
 
-    print("\nFinal Results:")
+    print("\n" + "=" * 80)
+    print("FINAL RESULTS")
+    print("=" * 80)
+
     print(
         json.dumps(
             result,
