@@ -91,38 +91,24 @@ def main():
 
     for i, row in enumerate(rows, start=1):
 
-        # Explicitly provide both the context and the target term.
-        # This avoids evaluating the model against an unrelated term
-        # that may appear inside the context.
-        messages = [
-            {
-                "role": "system",
-                "content": (
-                    "You are an assistant specialized in Indian "
-                    "defence procurement and policy documents. "
-                    "Expand the specified defence-related acronym "
-                    "or term using the provided context. "
-                    "Return the exact expansion first, "
-                    "then a one-line meaning."
-                )
-            },
-            {
-                "role": "user",
-                "content": f"""Context:
+        # Use the same plain-prompt format used during training.
+        prompt = f"""You are an assistant specialized in Indian defence procurement and policy documents.
+
+Task: Expand the defence-related acronym or term using the context.
+
+Context:
 {row["input"]}
 
 Term:
 {row["term"]}
 
-Expand the term using the context."""
-            }
-        ]
+Give the correct expansion followed by a one-line meaning.
 
-        inputs = tokenizer.apply_chat_template(
-            messages,
-            tokenize=True,
-            return_tensors="pt",
-            return_dict=True
+Answer:"""
+
+        inputs = tokenizer(
+            prompt,
+            return_tensors="pt"
         )
 
         inputs = {
@@ -167,7 +153,7 @@ Expand the term using the context."""
             ambiguous_total += 1
             ambiguous_correct += int(is_correct)
 
-        # Show the first 20 examples for diagnostic purposes.
+        # Print first 20 examples for diagnosis.
         if i <= 20:
             print("\n" + "=" * 80)
             print(f"EXAMPLE {i}")
