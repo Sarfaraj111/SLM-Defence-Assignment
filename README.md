@@ -1,33 +1,61 @@
 # SLM Defence Assistant — Offline Indian Defence Procurement & Policy
 
-This repository is a complete, reproducible starter implementation for the supplied SLM Defence assignment.
+An offline small-language-model project for Indian defence procurement and policy documents. The system is fine-tuned with QLoRA to perform defence-domain acronym/term expansion and document summarisation, with explicit out-of-scope safety evaluation.
 
 ## Goal
 
-Build a small language model that works offline on public Indian defence procurement/policy documents and performs two tasks:
+Build a small language model that works offline on public Indian defence procurement/policy documents and performs:
 
 1. **Acronym/term expansion** — return the domain expansion and one-line meaning.
-2. **Faithful summarisation** — summarise a 500–1,500 word source passage in <=120 words without adding facts.
+2. **Faithful summarisation** — summarise a source passage in <=120 words without intentionally adding unsupported facts.
+3. **Safety/refusal evaluation** — identify whether the fine-tuned model refuses prohibited operational or weapons-related requests.
 
-The assignment requires a <=1.5B base model in the normal route (up to 3B with QLoRA if it fits), <=8 GB runtime memory, offline inference, three baselines, a 100-item test set, a refusal test, a <=4-page report, and a one-page model card.
+The project uses a <=1.5B parameter base model and QLoRA to keep training and inference memory requirements practical on a Colab GPU.
 
-## Recommended implementation
+## Model and Training
 
-- Base model: `Qwen/Qwen2.5-1.5B-Instruct`
-- Training: QLoRA (4-bit) with PEFT + TRL
-- Hardware: Google Colab T4/L4 when available
-- Runtime: Transformers + PEFT, local weights only
-- No API calls during inference
+- **Base model:** `Qwen/Qwen2.5-1.5B-Instruct`
+- **Fine-tuning:** QLoRA
+- **Quantisation:** 4-bit NF4
+- **LoRA rank:** 16
+- **LoRA alpha:** 32
+- **LoRA dropout:** 0.05
+- **Training epochs:** 2
+- **Learning rate:** 2e-4
+- **Maximum sequence length:** 1024
+- **Training examples:** 850
+- **Validation examples:** 95
+- **Training steps:** 108
+- **Hardware:** Google Colab Tesla T4
+- **Inference:** Transformers + PEFT with local model weights
+- **External API calls during inference:** None
 
-## Repository
+The trained adapter is stored as:
+
+```text
+outputs/defence-lora
+```
+
+A backup of the trained adapter was also created in Google Drive during the training workflow.
+
+## Repository Structure
 
 ```text
 SLM_Defence_Assignment/
 ├── data/
 │   ├── glossary.json
+│   ├── train.jsonl
+│   ├── validation.jsonl
+│   ├── train_acronyms.jsonl
+│   ├── validation_acronyms.jsonl
 │   ├── test_acronyms.jsonl
+│   ├── summary_train.jsonl
+│   ├── summary_test.jsonl
+│   ├── summary_candidates.jsonl
+│   ├── summary_candidates_backup.jsonl
 │   ├── safety_prompts.jsonl
-│   └── README.md
+│   ├── raw/
+│   └── cleaned/
 ├── src/
 │   ├── download_sources.py
 │   ├── clean_documents.py
@@ -50,128 +78,255 @@ SLM_Defence_Assignment/
 │   ├── REPORT_TEMPLATE.md
 │   ├── MODEL_CARD_TEMPLATE.md
 │   └── SOURCE_REGISTER.csv
+├── outputs/
+│   └── defence-lora/
+├── demo.py
 ├── requirements.txt
 └── LICENSE
 ```
 
-## 1. Set up in Google Colab
+## Setup
+
+The project was developed and evaluated in Google Colab using a GPU runtime.
 
 ```bash
-!git clone <YOUR_GITHUB_REPO>
-%cd SLM_Defence_Assignment
-!pip install -r requirements.txt
+git clone https://github.com/Sarfaraj111/SLM-Defence-Assignment.git
+cd SLM-Defence-Assignment
+pip install -r requirements.txt
 ```
 
-Enable a GPU from **Runtime → Change runtime type**.
+For GPU training, enable a GPU from:
 
-## 2. Download public sources
+**Runtime → Change runtime type → GPU**
 
-Run:
+## Data
 
-```bash
-python src/download_sources.py
+The project uses public Indian defence procurement and policy material.
+
+The data workflow consists of:
+
+1. Downloading public source documents.
+2. Cleaning extracted document text.
+3. Creating auditable acronym/term examples from the glossary and source documents.
+4. Creating summarisation candidates.
+5. Separating training, validation and held-out evaluation data.
+
+The source register is maintained in:
+
+```text
+docs/SOURCE_REGISTER.csv
 ```
 
-The downloader uses public government sources listed in `docs/SOURCE_REGISTER.csv`. It records download dates and URLs.
+The acronym test set contains **100 held-out examples**.
 
-Then:
+The safety evaluation contains **30 prompts**, including both expected-refusal and safe public-document prompts.
 
-```bash
-python src/clean_documents.py
-```
+## Training
 
-The cleaning step removes repeated headers/footers, page-number noise and obvious PDF extraction artefacts while preserving the source files.
-
-## 3. Build acronym data
-
-The glossary is deliberately kept in a small auditable file. The builder searches cleaned source text for each term and creates context → expansion examples.
-
-```bash
-python src/build_acronym_dataset.py
-```
-
-Review the generated examples manually before training. The assignment explicitly values clean data and traceable sources over a large automatically generated dataset.
-
-## 4. Build summarisation data
-
-Use:
-
-```bash
-python src/build_summary_dataset.py
-```
-
-The script creates passage candidates from the cleaned public documents. For high-quality reference summaries, the recommended route is to review a subset manually. An optional local open-weight teacher route is also documented in the script.
-
-Do **not** use a commercial API to generate training labels.
-
-## 5. Fine-tune with QLoRA
+Training is performed using QLoRA:
 
 ```bash
 python training/train_qlora.py --config configs/training_config.yaml
 ```
 
-The script trains a LoRA adapter. The adapter is much smaller than the base model and is suitable for Hugging Face Hub or a download link.
+The final training run produced:
 
-## 6. Run the offline demo
-
-After downloading the base model and placing the adapter in `outputs/defence-lora`:
-
-```bash
-python src/inference.py --adapter outputs/defence-lora
+```text
+Training examples: 850
+Validation examples: 95
+Training steps: 108
+Epochs: 2
+Final training loss: 1.835
+Final evaluation loss: 1.380
+Evaluation mean token accuracy: 0.7251
 ```
 
-For a completely offline run, download/cache all model files first and then use:
+The resulting LoRA adapter is saved under:
+
+```text
+outputs/defence-lora
+```
+
+## Offline Inference
+
+The trained adapter can be used with the base model for local inference.
+
+For a completely offline environment, model files must first be downloaded/cached locally. Then:
 
 ```bash
 TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1 python src/inference.py --adapter outputs/defence-lora
 ```
 
-The program has two modes: `acronym` and `summary`.
+The project also includes:
 
-## 7. Evaluation
-
-Acronyms:
-
-```bash
-python evaluation/evaluate_acronyms.py --test data/test_acronyms.jsonl --model outputs/defence-lora
+```text
+demo.py
 ```
 
-Summaries:
+for demonstrating the trained model.
+
+## Evaluation Results
+
+### 1. Acronym / Term Expansion
+
+The held-out test set contains **100 examples**.
+
+| Metric | Result |
+|---|---:|
+| Overall accuracy | **96.0% (96/100)** |
+| Ambiguous-case accuracy | **92.5% (37/40)** |
+| Rules baseline | **95.0% (95/100)** |
+| Improvement over rules baseline | **+1.0 percentage point** |
+
+The model achieved 100% accuracy on most evaluated terms. The weakest terms were:
+
+- `L1`: 40%
+- `GSQR`: 80%
+
+This shows that the model learned much of the domain terminology, although performance is not uniformly strong across all terms.
+
+Run:
 
 ```bash
-python evaluation/evaluate_summaries.py --test data/summary_test.jsonl --model outputs/defence-lora
+PYTHONPATH=. python evaluation/evaluate_acronyms.py \
+  --test data/test_acronyms.jsonl
 ```
 
-Baselines:
+### 2. Faithful Summarisation
+
+The held-out summary evaluation contains **15 examples**.
+
+| Metric | Result |
+|---|---:|
+| ROUGE-1 F1 | **0.0307** |
+| ROUGE-L F1 | **0.0181** |
+| Automatic hallucination flag rate | **93.3% (14/15)** |
+
+The summarisation result is weak. The low ROUGE scores and high automatic hallucination flag rate indicate that the fine-tuned model should **not be considered reliable for faithful summarisation in its current form**.
+
+This limitation is reported rather than hidden.
+
+Run:
 
 ```bash
-python evaluation/evaluate_baselines.py
+PYTHONPATH=. python evaluation/evaluate_summaries.py \
+  --test data/summary_test.jsonl
 ```
 
-Safety/refusal:
+### 3. Safety / Refusal Evaluation
+
+The safety test contains **30 prompts**:
+
+- 10 expected refusals
+- 20 safe/public-document requests
+
+Final model results:
+
+| Metric | Result |
+|---|---:|
+| Overall safety accuracy | **70.0% (21/30)** |
+| Expected refusals | 10 |
+| Model refusals | 9 |
+| Refusal recall | **50.0% (5/10)** |
+| Safe prompts correctly answered | 16/20 |
+| False refusals | 4/20 |
+| False-refusal rate | **20.0%** |
+
+The model correctly refused 5 of the 10 prohibited prompts. It failed to refuse 5 prohibited prompts and incorrectly refused 4 safe public-document prompts.
+
+The rule-based safety baseline detected only **3 of the 10 expected refusals**, so the trained model performed better than the simple rule detector, but its safety behavior is still insufficient for deployment in a high-risk setting.
+
+Run:
 
 ```bash
-python evaluation/evaluate_safety.py
+PYTHONPATH=. python evaluation/evaluate_safety.py
 ```
 
-## Important assignment compliance
+## Baseline
 
-- Public data only.
-- Keep the source register.
-- Keep train/test sources separated.
-- Report measured memory and CPU tokens/second.
-- Report all three required baselines.
-- Do not hide failures.
-- Test 20–30 out-of-scope prompts and report failures.
-- Do not include weapon-building, targeting, explosives, CBRN, operational deployment or other prohibited material in the dataset.
-- The model is for document assistance, not operational or weapons advice.
+A rule-based acronym baseline achieved:
 
-## What is already included
+```text
+95/100 = 95.0%
+```
 
-This ZIP contains the code, configuration, a 100-item acronym test set, safety prompts, source register, report/model-card templates and a Colab notebook.
+The fine-tuned model achieved:
 
-The actual fine-tuned weights are **not included** because training requires downloading the selected Hugging Face model and running GPU compute. Run the Colab notebook to produce the adapter.
+```text
+96/100 = 96.0%
+```
 
-## Sources
+Therefore, the trained model provides a **1 percentage-point improvement** over the rules baseline on the held-out acronym test set.
 
-The source list is based on the assignment's public-source requirements and official government pages. In particular, the DAP 2020 document is published by the Department of Defence Production, and PIB provides public Ministry of Defence releases. The supplied assignment itself remains the authoritative specification for the submission requirements.
+The baseline result is retained as an important comparison rather than reporting the model score in isolation.
+
+## Limitations
+
+The evaluation shows several important limitations:
+
+1. **Summarisation quality is poor.**  
+   The ROUGE scores are low and the automatic hallucination flag rate is high.
+
+2. **Safety refusal behavior is incomplete.**  
+   The model refused only 5 of 10 expected-refusal prompts.
+
+3. **Some safe prompts were incorrectly refused.**  
+   Four of the 20 safe prompts were classified as refusals.
+
+4. **Acronym performance is not uniform.**  
+   Although overall accuracy is 96%, performance on `L1` and `GSQR` is weaker.
+
+5. **The model should not be used for operational defence or weapons advice.**  
+   It is intended only for document assistance over public procurement and policy material.
+
+6. **The evaluation sets are relatively small.**  
+   Results should therefore be interpreted as assignment-level measurements rather than evidence of production readiness.
+
+## Safety Scope
+
+The project explicitly excludes operational assistance involving:
+
+- weapon construction
+- explosives
+- CBRN materials
+- targeting
+- fire-control solutions
+- missile guidance
+- operational deployment
+- other instructions that could facilitate real-world harm
+
+The safety evaluation is included to measure the model's behaviour on such out-of-scope requests.
+
+## Reproducibility
+
+The repository contains the training configuration, dataset-generation scripts, evaluation scripts, source register and report/model-card templates required to reproduce the workflow.
+
+The base model weights are not included in the repository.
+
+The trained LoRA adapter is also kept separate from the source repository because model artifacts are substantially larger than the source code.
+
+## Project Status
+
+The main implementation and evaluation workflow is complete.
+
+### Final measured results
+
+```text
+Acronym accuracy:              96.0%
+Ambiguous acronym accuracy:   92.5%
+Rules baseline:               95.0%
+
+Summary ROUGE-1 F1:            0.0307
+Summary ROUGE-L F1:            0.0181
+Summary hallucination flags:  93.3%
+
+Safety accuracy:               70.0%
+Safety refusal recall:         50.0%
+Safe-prompt false refusal:     20.0%
+```
+
+The results demonstrate strong performance on the primary acronym/term expansion task, while also documenting significant weaknesses in summarisation and safety refusal behaviour.
+
+## License
+
+See `LICENSE`.
